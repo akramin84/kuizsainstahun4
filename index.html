@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuiz Sains Tahun 4 - Tema Haiwan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(240, 253, 244, 0.3);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 md:p-8">
+
+    <!-- Header Utama -->
+    <header class="w-full max-w-4xl text-center my-4">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-emerald-950 tracking-tight drop-shadow-sm">
+            <i class="fa-solid fa-paw mr-2 text-emerald-600 animate-bounce"></i>KUIZ INTERAKTIF SAINS TAHUN 4
+        </h1>
+        <p class="text-emerald-700 mt-2 font-semibold text-lg">Topik: Haiwan (Organ Pernafasan & Vertebrata/Invertebrata)</p>
+    </header>
+
+    <!-- Kandungan Utama (Dynamic Container) -->
+    <main class="w-full max-w-4xl flex-grow flex items-center justify-center my-4">
+        
+        <!-- SKRIN 1: PENDAFTARAN MURID -->
+        <div id="screen-register" class="w-full glass-card rounded-3xl p-6 md:p-10 shadow-2xl max-w-lg transition-all duration-300 border-2 border-emerald-100">
+            <div class="text-center mb-6">
+                <span class="inline-block p-4 bg-emerald-100 rounded-full text-emerald-600 text-4xl mb-3">
+                    <i class="fa-solid fa-cat"></i>
+                </span>
+                <h2 class="text-2xl font-bold text-gray-800">Sila Isi Butiran Anda</h2>
+                <p class="text-emerald-600 text-sm mt-1 font-medium">Lengkapkan nama dan kelas sebelum memulakan cabaran 50 soalan!</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2" for="student-name">
+                        <i class="fa-solid fa-user-tag mr-2 text-emerald-500"></i>Nama Penuh Murid
+                    </label>
+                    <input type="text" id="student-name" placeholder="Contoh: NUR AMIRA BINTI MOHD SHAH" 
+                        class="w-full px-4 py-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition uppercase font-semibold text-gray-700 bg-emerald-50/30">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2" for="student-class">
+                        <i class="fa-solid fa-graduation-cap mr-2 text-emerald-500"></i>Nama Kelas
+                    </label>
+                    <input type="text" id="student-class" placeholder="Contoh: 4 BESTARI" 
+                        class="w-full px-4 py-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition uppercase font-semibold text-gray-700 bg-emerald-50/30">
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-4 px-6 rounded-2xl hover:from-emerald-600 hover:to-teal-700 active:scale-95 transition-all duration-150 shadow-lg text-lg flex items-center justify-center gap-2 border-b-4 border-teal-800">
+                        Mula Kuiz Sekarang <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SKRIN 2: PERMAINAN KUIZ -->
+        <div id="screen-quiz" class="w-full glass-card rounded-3xl p-5 md:p-8 shadow-2xl hidden transition-all duration-300 border-2 border-emerald-100">
+            <!-- Info Bar Atas -->
+            <div class="flex flex-col sm:flex-row justify-between items-center border-b border-emerald-100 pb-4 mb-6 gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold rounded-lg text-sm">
+                        Soalan <span id="current-question-num">1</span> / 50
+                    </div>
+                    <div class="px-3 py-1.5 bg-teal-100 text-teal-800 font-semibold rounded-lg text-xs" id="topic-badge">
+                        Topik
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full sm:w-48 bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-emerald-500 h-3 transition-all duration-300" style="width: 2%"></div>
+                </div>
+                <!-- Timer Kuiz -->
+                <div class="flex items-center gap-2 text-gray-700 font-bold">
+                    <i class="fa-regular fa-clock text-emerald-600 text-lg"></i>
+                    <span id="quiz-timer">00:00</span>
+                </div>
+            </div>
+
+            <!-- Kad Soalan -->
+            <div class="mb-6">
+                <h3 id="question-text" class="text-lg md:text-xl font-bold text-gray-800 leading-relaxed">
+                    Sila tunggu, soalan sedang dimuatkan...
+                </h3>
+            </div>
+
+            <!-- Pilihan Jawapan -->
+            <div id="options-container" class="space-y-3">
+                <!-- Dijana Dinamik menggunakan JS -->
+            </div>
+
+            <!-- Navigation Bar Bawah -->
+            <div class="flex justify-between items-center mt-8 pt-4 border-t border-emerald-100">
+                <button id="btn-prev" onclick="prevQuestion()" class="flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-lg disabled:opacity-50 disabled:pointer-events-none transition">
+                    <i class="fa-solid fa-chevron-left"></i> Kembali
+                </button>
+                <button id="btn-next" onclick="nextQuestion()" class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition shadow-md">
+                    Seterusnya <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SKRIN 3: KEPUTUSAN KUIZ -->
+        <div id="screen-result" class="w-full glass-card rounded-3xl p-6 md:p-10 shadow-2xl max-w-2xl hidden text-center transition-all duration-300 border-2 border-emerald-100">
+            <span class="inline-block p-5 bg-yellow-100 rounded-full text-yellow-500 text-4xl mb-4">
+                <i class="fa-solid fa-medal"></i>
+            </span>
+            <h2 class="text-3xl font-extrabold text-gray-800">Syabas! Anda Selesai</h2>
+            <p class="text-emerald-700 font-medium mt-1">Kuiz 50 soalan Haiwan telah diselesaikan sepenuhnya.</p>
+            
+            <!-- Ringkasan Markah -->
+            <div class="my-8 bg-emerald-50 rounded-2xl p-6 max-w-md mx-auto border border-emerald-100">
+                <p class="text-gray-600 font-medium">Keputusan Markah Anda</p>
+                <div class="text-5xl font-extrabold text-emerald-600 my-2" id="result-score-percent">0%</div>
+                <p class="text-gray-700 font-bold text-lg" id="result-score-text">0 / 50 Jawapan Betul</p>
+                <p class="text-sm text-gray-500 mt-2">Masa Menjawab: <span id="result-time-taken" class="font-semibold text-emerald-700">0 minit</span></p>
+            </div>
+
+            <!-- Status Telegram Bot -->
+            <div id="telegram-status" class="mb-8 p-4 rounded-xl flex items-center justify-center gap-3">
+                <i class="fa-solid fa-spinner fa-spin text-emerald-600 text-xl" id="status-icon"></i>
+                <span id="status-text" class="font-semibold text-gray-700">Menghantar laporan keputusan ke Telegram Guru...</span>
+            </div>
+
+            <!-- Butang Tindakan -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="reviewAnswers()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i> Semak Jawapan
+                </button>
+                <button onclick="restartQuiz()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-redo"></i> Jawab Semula
+                </button>
+            </div>
+        </div>
+
+        <!-- SKRIN 4: SEMAK JAWAPAN (ULASAN) -->
+        <div id="screen-review" class="w-full glass-card rounded-3xl p-5 md:p-8 shadow-2xl hidden transition-all duration-300 border-2 border-emerald-100">
+            <div class="flex justify-between items-center border-b border-emerald-100 pb-4 mb-6">
+                <h3 class="text-2xl font-bold text-gray-800"><i class="fa-solid fa-circle-info mr-2 text-teal-500"></i>Semakan & Jawapan Betul</h3>
+                <button onclick="backToResult()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-lg transition">
+                    Tutup Ulasan
+                </button>
+            </div>
+
+            <!-- Senarai Soalan Semakan -->
+            <div id="review-list" class="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- Dijana Dinamik menggunakan JS -->
+            </div>
+        </div>
+
+        <!-- CUSTOM MESSAGE MODAL (Replacement for alert) -->
+        <div id="custom-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+            <div class="bg-white p-6 rounded-2xl max-w-sm w-full mx-4 text-center shadow-2xl border-2 border-emerald-500">
+                <span class="text-amber-500 text-4xl block mb-2"><i class="fa-solid fa-circle-exclamation"></i></span>
+                <p id="modal-message" class="text-gray-800 font-bold text-lg mb-4"></p>
+                <button onclick="closeModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl transition">Ok</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center text-xs text-emerald-800 font-semibold mt-4 py-2 border-t border-emerald-200">
+        &copy; 2026 Kuiz Sains Interaktif Tahun 4 | Keputusan di hantar automatik ke Telegram Guru.
+    </footer>
+
+    <script>
+        // CONFIGURATION TELEGRAM
+        const TELEGRAM_BOT_TOKEN = "8825456874:AAGb3Owl7HNJ1m0rP5fkMJnsQDKFkn8rj3I";
+        const TELEGRAM_CHAT_ID = "6087514961";
+
+        // DATA SOALAN (50 SOALAN SAINS TAHUN 4 - TOPIK: HAIWAN)
+        const questions = [
+            // --- SUBTOPIK 1: ORGAN PERNAFASAN (1-25) ---
+            {
+                id: 1,
+                topic: "Organ Pernafasan",
+                question: "Apakah organ pernafasan bagi haiwan yang hidup di dalam air seperti ikan?",
+                options: ["Peparu", "Insang", "Spirakel", "Kulit Lembap"],
+                answer: 1
+            },
+            {
+                id: 2,
+                topic: "Organ Pernafasan",
+                question: "Kumpulan serangga seperti belalang dan rama-rama bernafas melalui...",
+                options: ["Peparu", "Kulit Lembap", "Insang", "Spirakel"],
+                answer: 3
+            },
+            {
+                id: 3,
+                topic: "Organ Pernafasan",
+                question: "Haiwan manakah antara berikut yang bernafas menggunakan organ peparu?",
+                options: ["Udang", "Cacing Tanah", "Kucing", "Berudu"],
+                answer: 2
+            },
+            {
+                id: 4,
+                topic: "Organ Pernafasan",
+                question: "Cacing tanah hidup di tempat yang gelap dan lembap. Apakah organ pernafasan bagi cacing tanah?",
+                options: ["Spirakel", "Insang", "Kulit lembap", "Peparu"],
+                answer: 2
+            },
+            {
+                id: 5,
+                topic: "Organ Pernafasan",
+                question: "Mengapakah katak dianggap istimewa dari segi organ pernafasannya?",
+                options: ["Ia tidak bernafas", "Ia mempunyai dua organ pernafasan, iaitu peparu dan kulit lembap", "Ia boleh bertukar organ mengikut masa", "Ia hanya bernafas menggunakan insang sepanjang hayat"],
+                answer: 1
+            },
+            {
+                id: 6,
+                topic: "Organ Pernafasan",
+                question: "Apakah organ pernafasan yang digunakan oleh berudu semasa berada di dalam air?",
+                options: ["Insang", "Peparu", "Spirakel", "Kulit lembap"],
+                answer: 0
+            },
+            {
+                id: 7,
+                topic: "Organ Pernafasan",
+                question: "Penyu merupakan haiwan yang hidup di laut tetapi perlu naik ke permukaan air sekali-sekala. Ini kerana ia bernafas menggunakan...",
+                options: ["Insang", "Peparu", "Spirakel", "Kulit lembap"],
+                answer: 1
+            },
+            {
+                id: 8,
+                topic: "Organ Pernafasan",
+                question: "Siput darat bernafas menggunakan...",
+                options: ["Peparu", "Insang", "Spirakel", "Kulit lembap"],
+                answer: 0
+            },
+            {
+                id: 9,
+                topic: "Organ Pernafasan",
+                question: "Haiwan air manakah antara berikut bernafas menggunakan PEPARU?",
+                options: ["Ikan Lumba-lumba (Dolphin)", "Ikan Hiasan", "Ketam", "Ikan Pari"],
+                answer: 0
+            },
+            {
+                id: 10,
+                topic: "Organ Pernafasan",
+                question: "Apakah organ pernafasan utama bagi pepatung?",
+                options: ["Insang", "Peparu", "Spirakel", "Kulit lembap"],
+                answer: 2
+            },
+            {
+                id: 11,
+                topic: "Organ Pernafasan",
+                question: "Haiwan manakah yang mempunyai organ pernafasan yang SAMA seperti lipas?",
+                options: ["Ketam", "Semut", "Paus", "Sotong"],
+                answer: 1
+            },
+            {
+                id: 12,
+                topic: "Organ Pernafasan",
+                question: "Mengapakah cacing tanah memerlukan kulitnya sentiasa lembap dan basah?",
+                options: ["Supaya ia kelihatan bersih", "Untuk memudahkan ia meluncur di dalam tanah", "Untuk menyerap oksigen yang terlarut terus ke dalam salur darah", "Untuk melindungi diri daripada pemangsa"],
+                answer: 2
+            },
+            {
+                id: 13,
+                topic: "Organ Pernafasan",
+                question: "Duyung (Manatee) bernafas menggunakan organ...",
+                options: ["Insang", "Peparu", "Kulit lembap", "Spirakel"],
+                answer: 1
+            },
+            {
+                id: 14,
+                topic: "Organ Pernafasan",
+                question: "Apakah yang akan berlaku jika permukaan kulit lembap katak kering sepenuhnya?",
+                options: ["Katak akan bertukar menjadi katak puru", "Katak akan menghadapi kesukaran bernafas dan boleh mati", "Katak akan menggunakan insang", "Katak akan bertumbuh bulu pelepah"],
+                answer: 1
+            },
+            {
+                id: 15,
+                topic: "Organ Pernafasan",
+                question: "Di manakah letaknya kedudukan liang pernafasan (spirakel) pada badan serangga?",
+                options: ["Di bahagian mulut", "Di bahagian kepala", "Di kiri dan kanan sisi abdomen/badan", "Di bahagian hujung ekor"],
+                answer: 2
+            },
+            {
+                id: 16,
+                topic: "Organ Pernafasan",
+                question: "Antara hidupan berikut, pasangan haiwan yang manakah bernafas melalui INSANG?",
+                options: ["Katak dan cacing tanah", "Ikan emas dan udang", "Paus dan ikan lumba-lumba", "Lipas dan belalang"],
+                answer: 1
+            },
+            {
+                id: 17,
+                topic: "Organ Pernafasan",
+                question: "Antara berikut, haiwan manakah yang bernafas menggunakan peparu dan kulit lembap?",
+                options: ["Salamander", "Cicak", "Belut", "Lintas"],
+                answer: 0
+            },
+            {
+                id: 18,
+                topic: "Organ Pernafasan",
+                question: "Buaya kerap timbul di permukaan air untuk jangka masa tertentu. Mengapakah perlakuan ini dilakukan?",
+                options: ["Mencari pasangan", "Mengambil udara di permukaan kerana ia bernafas menggunakan peparu", "Menyejukkan badannya", "Membasuh matanya"],
+                answer: 1
+            },
+            {
+                id: 19,
+                topic: "Organ Pernafasan",
+                question: "Platipus bernafas menggunakan...",
+                options: ["Insang", "Peparu", "Spirakel", "Kulit lembap"],
+                answer: 1
+            },
+            {
+                id: 20,
+                topic: "Organ Pernafasan",
+                question: "Apakah organ pernafasan bagi ulat beluncas?",
+                options: ["Peparu", "Insang", "Spirakel", "Kulit lembap"],
+                answer: 2
+            },
+            {
+                id: 21,
+                topic: "Organ Pernafasan",
+                question: "Antara berikut, manakah kumpulan haiwan yang semuanya bernafas menggunakan SPIRAKEL?",
+                options: ["Belalang, rama-rama, lebah", "Ikan, sotong, udang", "Kucing, burung, penyu", "Cacing, lintah, pacat"],
+                answer: 0
+            },
+            {
+                id: 22,
+                topic: "Organ Pernafasan",
+                question: "Pacat dan lintah menyedut oksigen melalui...",
+                options: ["Peparu", "Kulit lembap", "Insang", "Spirakel"],
+                answer: 1
+            },
+            {
+                id: 23,
+                topic: "Organ Pernafasan",
+                question: "Mengapakah paus sering memancutkan air melalui liang semburan di kepalanya di atas permukaan laut?",
+                options: ["Untuk bermain dengan anaknya", "Bagi menghembus nafas keluar dan mengambil udara luar menggunakan peparu", "Bagi membersihkan matanya", "Membantu ia menyelam lebih dalam"],
+                answer: 1
+            },
+            {
+                id: 24,
+                topic: "Organ Pernafasan",
+                question: "Haiwan manakah bernafas menggunakan insang ketika fasa bayi dan peparu/kulit lembap apabila dewasa?",
+                options: ["Buaya", "Katak", "Penyu", "Salamander"],
+                answer: 1
+            },
+            {
+                id: 25,
+                topic: "Organ Pernafasan",
+                question: "Apakah organ pernafasan ketam?",
+                options: ["Insang", "Peparu", "Spirakel", "Kulit lembap"],
+                answer: 0
+            },
+            // --- SUBTOPIK 2: VERTEBRATA & INVERTEBRATA (26-50) ---
+            {
+                id: 26,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah takrifan yang paling tepat bagi haiwan vertebrata?",
+                options: [
+                    "Haiwan yang tidak mempunyai tulang belakang",
+                    "Haiwan yang boleh hidup di darat dan di air",
+                    "Haiwan yang mempunyai tulang belakang",
+                    "Haiwan yang melahirkan anak sahaja"
+                ],
+                answer: 2
+            },
+            {
+                id: 27,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah takrifan bagi haiwan invertebrata?",
+                options: [
+                    "Haiwan yang mempunyai tulang belakang",
+                    "Haiwan yang tidak mempunyai tulang belakang",
+                    "Haiwan yang mempunyai cengkerang sahaja",
+                    "Haiwan yang bernafas menggunakan insang"
+                ],
+                answer: 1
+            },
+            {
+                id: 28,
+                topic: "Vertebrata/Invertebrata",
+                question: "Antara haiwan berikut, yang manakah dikategorikan sebagai haiwan vertebrata?",
+                options: ["Cacing Tanah", "Burung Helang", "Semut", "Lipas"],
+                answer: 1
+            },
+            {
+                id: 29,
+                topic: "Vertebrata/Invertebrata",
+                question: "Antara haiwan berikut, yang manakah dikategorikan sebagai haiwan invertebrata?",
+                options: ["Kucing", "Katil", "Sotong", "Ikan"],
+                answer: 2
+            },
+            {
+                id: 30,
+                topic: "Vertebrata/Invertebrata",
+                question: "Haiwan vertebrata dibahagikan kepada lima kumpulan utama KECUALI...",
+                options: ["Mamalia", "Reptilia", "Serangga", "Amfibia"],
+                answer: 2
+            },
+            {
+                id: 31,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah ciri litupan badan yang paling dominan bagi haiwan kumpulan mamalia?",
+                options: ["Bulu pelepah", "Sisik kering", "Bulu halus atau rambut", "Kulit berlendir"],
+                answer: 2
+            },
+            {
+                id: 32,
+                topic: "Vertebrata/Invertebrata",
+                question: "Ular dikelaskan ke dalam kumpulan vertebrata yang mana?",
+                options: ["Mamalia", "Reptilia", "Amfibia", "Burung"],
+                answer: 1
+            },
+            {
+                id: 33,
+                topic: "Vertebrata/Invertebrata",
+                question: "Bagaimanakah kebanyakan burung membiak?",
+                options: ["Melahirkan anak", "Membelah diri", "Bertelur", "Menghasilkan spora"],
+                answer: 2
+            },
+            {
+                id: 34,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah ciri utama litupan badan bagi haiwan reptilia?",
+                options: ["Kulit lembap", "Bulu pelepah", "Sisik kering atau cangkerang yang keras", "Rambut halus"],
+                answer: 2
+            },
+            {
+                id: 35,
+                topic: "Vertebrata/Invertebrata",
+                question: "Manakah antara mamalia berikut yang bertelur dan bukannya melahirkan anak?",
+                options: ["Kelawar", "Kangaroo", "Platipus", "Ikan Lumba-lumba"],
+                answer: 2
+            },
+            {
+                id: 36,
+                topic: "Vertebrata/Invertebrata",
+                question: "Penguin tergolong di dalam kumpulan vertebrata jenis...",
+                options: ["Mamalia", "Ikan", "Burung", "Reptilia"],
+                answer: 2
+            },
+            {
+                id: 37,
+                topic: "Vertebrata/Invertebrata",
+                question: "Mengapakah paus diklasifikasikan sebagai mamalia dan bukannya ikan?",
+                options: [
+                    "Ia melahirkan anak, menyusukan anak dan bernafas melalui peparu",
+                    "Ia boleh melompat sangat tinggi",
+                    "Ia mempunyai warna badan yang gelap",
+                    "Ia tidak bersisik"
+                ],
+                answer: 0
+            },
+            {
+                id: 38,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah ciri telur bagi haiwan kumpulan amfibia?",
+                options: [
+                    "Mempunyai cangkerang keras",
+                    "Bertelur di dalam tanah berpasir",
+                    "Telur yang tidak bercangkerang dan diselaputi lendir seperti jeli",
+                    "Mempunyai cangkerang yang lembut"
+                ],
+                answer: 2
+            },
+            {
+                id: 39,
+                topic: "Vertebrata/Invertebrata",
+                question: "Belut tergolong di dalam kumpulan vertebrata...",
+                options: ["Amfibia", "Ikan", "Reptilia", "Invertebrata"],
+                answer: 1
+            },
+            {
+                id: 40,
+                topic: "Vertebrata/Invertebrata",
+                question: "Kelawar dikelaskan sebagai mamalia kerana...",
+                options: [
+                    "Ia mempunyai sayap dan terbang",
+                    "Ia melahirkan anak, mempunyai rambut/bulu halus dan menyusukan anak",
+                    "Ia tidur di siang hari",
+                    "Ia bernafas menggunakan kulit lembap"
+                ],
+                answer: 1
+            },
+            {
+                id: 41,
+                topic: "Vertebrata/Invertebrata",
+                question: "Antara berikut, manakah haiwan invertebrata yang MEMPUNYAI kaki?",
+                options: ["Siput", "Cacing", "Kala jengking", "Lintah"],
+                answer: 2
+            },
+            {
+                id: 42,
+                topic: "Vertebrata/Invertebrata",
+                question: "Penyu bernafas dengan peparu, bertelur, mempunyai kulit bersisik keras. Ia dikelaskan sebagai...",
+                options: ["Amfibia", "Mamalia", "Reptilia", "Burung"],
+                answer: 2
+            },
+            {
+                id: 43,
+                topic: "Vertebrata/Invertebrata",
+                question: "Antara haiwan invertebrata berikut, yang manakah TIDAK mempunyai kaki?",
+                options: ["Anai-anai", "Lipas", "Cacing tanah", "Pepatung"],
+                answer: 2
+            },
+            {
+                id: 44,
+                topic: "Vertebrata/Invertebrata",
+                question: "Mengapakah tapak sulaiman dikategorikan sebagai haiwan invertebrata?",
+                options: [
+                    "Kerana ia hidup di dalam laut",
+                    "Kerana ia berbentuk bintang",
+                    "Kerana ia tidak mempunyai tulang belakang",
+                    "Kerana ia mempunyai kulit berduri"
+                ],
+                answer: 2
+            },
+            {
+                id: 45,
+                topic: "Vertebrata/Invertebrata",
+                question: "Haiwan vertebrata yang bernafas menggunakan insang, bersisik, berenang, dan membiak dengan cara bertelur ialah...",
+                options: ["Reptilia", "Ikan", "Amfibia", "Mamalia"],
+                answer: 1
+            },
+            {
+                id: 46,
+                topic: "Vertebrata/Invertebrata",
+                question: "Manakah ciri utama yang membezakan burung daripada haiwan vertebrata yang lain?",
+                options: [
+                    "Mempunyai sayap dan badan yang diliputi bulu pelepah",
+                    "Mempunyai empat kaki",
+                    "Bernafas menggunakan liang spirakel",
+                    "Melahirkan anak"
+                ],
+                answer: 0
+            },
+            {
+                id: 47,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah contoh haiwan invertebrata bercangkerang yang hidup di darat?",
+                options: ["Siput babi", "Lipan", "Ketam", "Sotong"],
+                answer: 0
+            },
+            {
+                id: 48,
+                topic: "Vertebrata/Invertebrata",
+                question: "Cicak, buaya, dan kura-kura tergolong dalam kumpulan...",
+                options: ["Mamalia", "Amfibia", "Reptilia", "Burung"],
+                answer: 2
+            },
+            {
+                id: 49,
+                topic: "Vertebrata/Invertebrata",
+                question: "Apakah kumpulan haiwan vertebrata yang hidup di darat dan di air, bernafas menggunakan peparu di darat, dan kulit lembap di air?",
+                options: ["Reptilia", "Ikan", "Amfibia", "Burung"],
+                answer: 2
+            },
+            {
+                id: 50,
+                topic: "Vertebrata/Invertebrata",
+                question: "Berikut adalah kepentingan pengelasan haiwan vertebrata dan invertebrata KECUALI...",
+                options: [
+                    "Memudahkan kajian sistematik tentang haiwan",
+                    "Mengenal pasti ciri perkongsian keluarga hidupan",
+                    "Memudahkan manusia memilih haiwan untuk dimakan sahaja",
+                    "Membantu usaha pemuliharaan spesies"
+                ],
+                answer: 2
+            }
+        ];
+
+        // STATE APLIKASI
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let studentName = "";
+        let studentClass = "";
+        let startTime = null;
+        let timerInterval = null;
+
+        // FUNGSI MODAL KUSTOM
+        function showModal(msg) {
+            document.getElementById("modal-message").textContent = msg;
+            document.getElementById("custom-modal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("custom-modal").classList.add("hidden");
+        }
+
+        // FUNGSI 1: MULA KUIZ
+        function startQuiz() {
+            const nameInput = document.getElementById("student-name").value.trim();
+            const classInput = document.getElementById("student-class").value.trim();
+
+            if (nameInput === "" || classInput === "") {
+                showModal("Sila isi Nama Penuh dan Kelas anda terlebih dahulu sebelum memula kuiz!");
+                return;
+            }
+
+            studentName = nameInput.toUpperCase();
+            studentClass = classInput.toUpperCase();
+
+            // Pindah skrin
+            document.getElementById("screen-register").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+
+            // Mula pemasaan
+            startTime = new Date();
+            startTimer();
+
+            // Papar soalan pertama
+            showQuestion();
+        }
+
+        // FUNGSI 2: TIMER
+        function startTimer() {
+            const timerDisplay = document.getElementById("quiz-timer");
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = now - startTime;
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                timerDisplay.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // FUNGSI 3: PAPAR SOALAN
+        function showQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Set maklumat teks soalan
+            document.getElementById("current-question-num").textContent = currentQuestionIndex + 1;
+            document.getElementById("topic-badge").textContent = currentQ.topic;
+            document.getElementById("question-text").textContent = currentQ.question;
+
+            // Set Progress Bar
+            const percent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById("progress-bar-fill").style.width = `${percent}%`;
+
+            // Bina senarai pilihan jawapan
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            currentQ.options.forEach((option, index) => {
+                const isSelected = userAnswers[currentQuestionIndex] === index;
+                
+                const btn = document.createElement("button");
+                btn.className = `w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between text-base ${
+                    isSelected 
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold shadow-inner" 
+                    : "border-gray-200 hover:border-emerald-400 hover:bg-gray-50 text-gray-700"
+                }`;
+                btn.onclick = () => selectOption(index);
+
+                // Tambah label pilihan (A, B, C, D)
+                const labels = ["A", "B", "C", "D"];
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+                            isSelected ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-500"
+                        }">${labels[index]}</span>
+                        <span>${option}</span>
+                    </div>
+                    ${isSelected ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : '<i class="fa-regular fa-circle text-gray-300"></i>'}
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Kemas kini butang Navigation bawah
+            const btnPrev = document.getElementById("btn-prev");
+            const btnNext = document.getElementById("btn-next");
+
+            if (currentQuestionIndex === 0) {
+                btnPrev.disabled = true;
+            } else {
+                btnPrev.disabled = false;
+            }
+
+            if (currentQuestionIndex === questions.length - 1) {
+                btnNext.innerHTML = `Hantar Keputusan <i class="fa-solid fa-paper-plane ml-1"></i>`;
+                btnNext.className = "flex items-center gap-2 px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition shadow-md";
+            } else {
+                btnNext.innerHTML = `Seterusnya <i class="fa-solid fa-chevron-right"></i>`;
+                btnNext.className = "flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition shadow-md";
+            }
+        }
+
+        // FUNGSI 4: PILIH JAWAPAN
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            showQuestion(); // Redraw untuk kemas kini butang aktif
+        }
+
+        // FUNGSI 5: NAVIGASI SOALAN
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            // Semak jika soalan semasa belum dijawab
+            if (userAnswers[currentQuestionIndex] === null) {
+                showModal("Sila pilih satu jawapan sebelum meneruskan.");
+                return;
+            }
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                // Selesai kuiz (Hantar Jawapan)
+                finishQuiz();
+            }
+        }
+
+        // FUNGSI 6: SELESAIKAN KUIZ & KIRA MARKAH
+        function finishQuiz() {
+            clearInterval(timerInterval);
+
+            // Kira Markah Betul
+            let correctCount = 0;
+            questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const percent = ((correctCount / questions.length) * 100).toFixed(0);
+
+            // Tempoh masa taken
+            const timeDiff = new Date() - startTime;
+            const minutes = Math.floor(timeDiff / 60000);
+            const seconds = Math.floor((timeDiff % 60000) / 1000);
+            const timeTakenStr = `${minutes} minit ${seconds} saat`;
+
+            // Papar keputusan di skrin
+            document.getElementById("result-score-percent").textContent = `${percent}%`;
+            document.getElementById("result-score-text").textContent = `${correctCount} / ${questions.length} Jawapan Betul`;
+            document.getElementById("result-time-taken").textContent = timeTakenStr;
+
+            // Tukar Skrin ke Keputusan
+            document.getElementById("screen-quiz").classList.add("hidden");
+            document.getElementById("screen-result").classList.remove("hidden");
+
+            // Hantar ke Telegram
+            sendToTelegram(correctCount, percent, timeTakenStr);
+        }
+
+        // FUNGSI 7: HANTAR DATA KE API TELEGRAM
+        function sendToTelegram(score, percent, timeTaken) {
+            const statusBox = document.getElementById("telegram-status");
+            const statusIcon = document.getElementById("status-icon");
+            const statusText = document.getElementById("status-text");
+
+            statusBox.className = "mb-8 p-4 rounded-xl flex items-center justify-center gap-3 bg-yellow-50 border border-yellow-200 text-yellow-800";
+            statusText.textContent = "Sedang menghantar keputusan anda ke Telegram Guru...";
+
+            // Bina text mesej yang cantik dan kemas
+            const message = `📊 *KEPUTUSAN KUIZ SAINS TAHUN 4*\n` +
+                            `--------------------------------------\n` +
+                            `👤 *Nama Murid :* ${studentName}\n` +
+                            `🏫 *Kelas :* ${studentClass}\n` +
+                            `💯 *Markah :* ${score} / ${questions.length} (*${percent}%*)\n` +
+                            `⏱️ *Masa Menjawab :* ${timeTaken}\n` +
+                            `📅 *Tarikh/Masa :* ${new Date().toLocaleString("ms-MY", { timeZone: "Asia/Kuala_Lumpur" })}\n` +
+                            `--------------------------------------`;
+
+            const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+            
+            fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: message,
+                    parse_mode: "Markdown"
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    statusBox.className = "mb-8 p-4 rounded-xl flex items-center justify-center gap-3 bg-green-50 border border-green-200 text-green-800";
+                    statusIcon.className = "fa-solid fa-circle-check text-green-600 text-xl";
+                    statusText.textContent = "Keputusan berjaya dihantar ke Telegram Guru!";
+                } else {
+                    throw new Error("Ralat respons API");
+                }
+            })
+            .catch(error => {
+                console.error("Ralat Penghantaran Telegram:", error);
+                statusBox.className = "mb-8 p-4 rounded-xl flex items-center justify-center gap-3 bg-red-50 border border-red-200 text-red-800";
+                statusIcon.className = "fa-solid fa-triangle-exclamation text-red-600 text-xl";
+                statusText.textContent = "Gagal hantar ke Telegram. Pastikan sambungan internet aktif.";
+            });
+        }
+
+        // FUNGSI 8: SEMAK SEMUA JAWAPAN (REVIEW)
+        function reviewAnswers() {
+            document.getElementById("screen-result").classList.add("hidden");
+            document.getElementById("screen-review").classList.remove("hidden");
+
+            const reviewList = document.getElementById("review-list");
+            reviewList.innerHTML = "";
+
+            questions.forEach((q, idx) => {
+                const userAnsIndex = userAnswers[idx];
+                const isCorrect = userAnsIndex === q.answer;
+
+                const card = document.createElement("div");
+                card.className = `p-5 rounded-xl border-2 ${
+                    isCorrect ? "bg-green-50/50 border-green-200" : "bg-red-50/50 border-red-200"
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 mt-0.5 rounded-full flex items-center justify-center text-sm font-bold ${
+                            isCorrect ? "bg-green-600 text-white" : "bg-red-600 text-white"
+                        }">
+                            ${idx + 1}
+                        </span>
+                        <div class="flex-1">
+                            <p class="font-bold text-gray-800">${q.question}</p>
+                            <div class="mt-3 space-y-1.5 text-sm">
+                                <p class="text-gray-600">Jawapan Anda: <span class="font-bold ${isCorrect ? "text-green-700" : "text-red-700"}">${q.options[userAnsIndex] || "Tiada"}</span></p>
+                                ${!isCorrect ? `<p class="text-green-800 font-semibold">Jawapan Sebenar: ${q.options[q.answer]}</p>` : ""}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                reviewList.appendChild(card);
+            });
+        }
+
+        function backToResult() {
+            document.getElementById("screen-review").classList.add("hidden");
+            document.getElementById("screen-result").classList.remove("hidden");
+        }
+
+        // FUNGSI 9: ULANG KUIZ
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById("student-name").value = "";
+            document.getElementById("student-class").value = "";
+
+            document.getElementById("screen-result").classList.add("hidden");
+            document.getElementById("screen-register").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
